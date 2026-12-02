@@ -52,6 +52,7 @@ const CrudControlLedger: React.FC = () => {
     dispatch(fetchAsyncGetControlLedger(data.specifiedPage));
   }, [dispatch]);
 
+  
     //ローカルstateの定義　カテゴリーテーブルメンテ機能内で使用するローカルstateの定義
     //全件選択チェックボックス用
     //stateの現在地allCheckCheckbox stateのset関数setAllCheckCheckbox stateの初期値false

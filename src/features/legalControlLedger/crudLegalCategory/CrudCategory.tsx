@@ -48,6 +48,7 @@ const CrudCategory: React.FC = () => {
     dispatch(fetchAsyncGetCategory(data.specifiedPage));
   }, [dispatch]);
 
+  
     //ローカルstateの定義　カテゴリーテーブルメンテ機能内で使用するローカルstateの定義
     //全件選択チェックボックス用
     //stateの現在地allCheckCheckbox stateのset関数setAllCheckCheckbox stateの初期値false
@@ -56,6 +57,10 @@ const CrudCategory: React.FC = () => {
     //削除id格納用(初期値は文字列「なし」)
     //stateの現在地deleteIds stateのset関数setDeleteIds stateの初期値なしという文字列
     const [deleteIds, setDeleteIds] = useState("なし");
+
+    //colorを押したら色サンプルが出てくるローカルstateの定義
+    //trueなら色の■を出す
+    const [showColor,setShowColor] = useState(false);
 
     // Ref定義 各モーダルのクローズボタンにアクセスするためのRef
     //Ref(Reference)とは、再レンダリングを引き起こさずに値を保持したり、DOM要素に直接アクセスする仕組みのこと
@@ -300,6 +305,22 @@ const handleDeleteSubmit = (e:React.FormEvent<HTMLFormElement>) => {
 
 
 
+
+  //色パレット用:値が「#」+16進数6桁の形ならそのまま、違えば黒を返す関数
+  //(type="color"の入力欄は、この形以外の値を受け付けないため)
+  const toPaletteColor = (v?: string) =>
+    v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : "#000000";
+
+  //追加モーダルの color の現在値(パレットに表示する)
+  const addColorValue = toPaletteColor(
+    data.columnTitles.find((c) => c.Field === "color")?.value
+  );
+
+  //変更モーダルの color の現在値(パレットに表示する)
+  const editColorValue = toPaletteColor(
+    data.columnTitlesModal.find((c) => c.Field === "color")?.value
+  );
+
   //仮想DOM記述
   return (
     <>
@@ -359,13 +380,27 @@ const handleDeleteSubmit = (e:React.FormEvent<HTMLFormElement>) => {
                   </span>
                 </th>
                 {/* 【A3】columnTitles を map して、表の見出し(4項目)を作る */}
+                {/* color の見出しだけ、押したら色の■の表示を切り替える */}
                 {data.columnTitles.map((columnTitle, i) => {
-                  return <th key={i}>{columnTitle.Field}</th>;
+                  return (
+                    <th
+                      key={i}
+                      onClick={() => {
+                        if (columnTitle.Field === "color") {
+                          setShowColor(!showColor);
+                        }
+                      }}
+                      style={columnTitle.Field === "color" ? { cursor: "pointer" } : undefined}
+                    >
+                      {columnTitle.Field}
+                    </th>
+                  );
                 })}
                 <th></th>
               </tr>
             </thead>
             <tbody>
+
               {/* 【A4】details を map して、表の各行を作る(各要素を detail とする) */}
                 { data.details.map((detail,j) => {
                 return (
@@ -393,7 +428,11 @@ const handleDeleteSubmit = (e:React.FormEvent<HTMLFormElement>) => {
                     <td>{detail.id}</td>
                     <td className="text-left">{detail.categoryname}</td>
                     <td>{detail.sortorder}</td>
-                    <td>{detail.color}</td>
+                    <td>
+                      {/* showColor が true のときだけ、実際の色の■を出す */}
+                      {showColor && <span style={{ color: detail.color }}>■ </span>}
+                      {detail.color}
+                    </td>
                     <td>
                       {/* ##### 変更アイコン(鉛筆):変更モーダルを開く ##### */}
                       <a
@@ -579,6 +618,18 @@ const handleDeleteSubmit = (e:React.FormEvent<HTMLFormElement>) => {
                     </div>
                   );
                 })}
+                {/* 色パレット:選んだ色を color 欄に自動入力する(追加モーダル) */}
+                <div className="form-group">
+                  <label>カラーパレット</label>
+                  <input
+                    type="color"
+                    className="form-control"
+                    value={addColorValue}
+                    onChange={(e) =>
+                      dispatch(changeInsertModal({ Field: "color", value: e.target.value }))
+                    }
+                  />
+                </div>
               </div>
               <div className="modal-footer">
                 {/* 【B3】現在のページ番号(画面には出ない。追加後の一覧表示で使う) */}
@@ -705,6 +756,7 @@ const handleDeleteSubmit = (e:React.FormEvent<HTMLFormElement>) => {
                         id={`${colmunTitlesModal.Field}Edit`}
                         name={colmunTitlesModal.Field}
                         value={colmunTitlesModal.value}
+
                         onChange={(e) =>
   dispatch(changeEditModal({ Field: e.target.name, value: e.target.value }))
                         }
@@ -713,6 +765,18 @@ const handleDeleteSubmit = (e:React.FormEvent<HTMLFormElement>) => {
                     </div>
                   );
                 })}
+                {/* 色パレット:選んだ色を color 欄に自動入力する(変更モーダル) */}
+                <div className="form-group text-left">
+                  <label>カラーパレット</label>
+                   <input
+                    type="color"
+                    className="form-control"
+                    value={editColorValue}
+                    onChange={(e) => 
+                      dispatch(changeEditModal({Field: "color", value: e.target.value }))
+                    }
+                    />
+                </div>
                 <div className="modal-footer">
                   {/* 【D4】現在のページ番号(変更後に同じページを再表示するため) */}
                   <input

@@ -38,8 +38,12 @@ const LegalControlLedger: React.FC = () => {
               {ledger.categoryName}
             </h6>
 
-            {/* detailのまとまり、2つ目のループ */}
-            {ledger.detail.map((d) => (
+            {/* detailのまとまり。二つ目のループ */}
+            {/* stateは書き換えることができなのでコピーしてから並び替える */}
+            {/* b→aの順で並べると新しい順になる 日付は"2019-11-27"の形なので、文字列のままでよい */}
+            {[...ledger.detail]
+              .sort((a,b) => b.effectivedate.localeCompare(a.effectivedate))
+              .map((d) => (
               <div key={d.url} className="media text-muted pt-3">
                 <svg
                   className="bd-placeholder-img mr-2 rounded"
